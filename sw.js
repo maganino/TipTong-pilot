@@ -43,6 +43,10 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  // The "update your extension" check must see the live value, never a
+  // cached one — let it go straight to the network.
+  if (url.pathname.endsWith("/extension-version.json")) return;
+
   // SPA navigations (/, /play, /settings …) all resolve to index.html.
   if (request.mode === "navigate") {
     event.respondWith(
